@@ -1,0 +1,11 @@
+# 运行时产物：由「制作索引」上传后生成，不是源码
+index.json
+index.json.tmp*
+
+# /ipfs/<CID> 取回来缓存的内容，也不是源码
+ipfs_data/
+
+# 编译产物。带 ~ 的是 Windows 上「重新编译时旧 exe 还在运行」留下的备份文件
+nft-go2
+nft-go2.exe
+nft-go2.exe~

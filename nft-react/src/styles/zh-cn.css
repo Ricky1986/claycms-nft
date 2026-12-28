@@ -1,0 +1,117 @@
+/* ==========================================================================
+   中文排版微调
+   移植自 nft-zh-site/zh-cn.css，但**不是逐字复制**：原文件里那套把藏品图片
+   统一压暗的滤镜被去掉了，理由见下方「藏品图片」一节。
+   ========================================================================== */
+
+/* 原版字体栈只有 Space Grotesk / Inter，中文字符会落到浏览器默认字体上，
+   这里补上中文字体，保证中英文混排时字重与字形协调。 */
+:root {
+  --font-display: "Space Grotesk", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", sans-serif;
+  --font-body: "Inter", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", sans-serif;
+}
+
+/* 原版给大标题加了 -0.02em ~ -0.03em 的负字距，那是为拉丁字母调的；
+   汉字本身已占满字面宽度，负字距会让它们挤在一起，这里统一归零。 */
+.hero__title,
+.section__title,
+.cta__title,
+.page-title,
+.collection-hero__title,
+.item__title,
+.profile-hero__name {
+  letter-spacing: 0;
+}
+
+/* 滚动条与表头的全大写/大字距对汉字没有意义，去掉大写转换并收紧字距。 */
+.ticker__track span {
+  letter-spacing: 0;
+}
+
+.prop__type,
+.table th {
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+/* ==========================================================================
+   藏品图片
+   --------------------------------------------------------------------------
+   原版把每个作品槽位都做成 CSS 渐变占位，本文件负责把真实图片填进去。
+   原版还在这之后给所有图片加了一层压暗滤镜
+   （filter: brightness(0.78) saturate(0.85) contrast(1.1)）——那是为它自己
+   那批画在浅色纸本上的公版画调的。本项目的图是用户真实上传的 NFT，
+   压暗会让买家看到与实物不符的颜色（悬停时又提亮回原色，看起来像 bug），
+   所以这里把滤镜全部去掉，只保留悬停推近的反馈。
+   ========================================================================== */
+
+/* 槽位统一裁掉溢出，让图片被圆角裁切（.collection__thumbs 的圆角小图、
+   .table__thumb 等都依赖这一点）。 */
+.art {
+  overflow: hidden;
+}
+
+/* 图片一律绝对定位、填满槽位。
+   这很关键：.card__media 是 flex 容器，card__tag / card__heart 是它的
+   flex 子项；若让 <img> 作为普通子项参与布局，flex 会多出一个项目，
+   把标签和爱心挤到错误的位置。绝对定位让图片脱离文档流，不影响它们。 */
+.art > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 非 .art 的槽位：系列页横幅、创作者页横幅、铸造预览、作品详情大图。
+   它们原本直接把渐变写成 background，需要补上定位上下文。 */
+.collection-hero__banner,
+.profile-hero__banner,
+.preview__media,
+.item__art {
+  position: relative;
+  overflow: hidden;
+}
+
+.collection-hero__banner > img,
+.profile-hero__banner > img,
+.preview__media > img,
+.item__art > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 卡片上的标签与爱心原本没有定位，是普通的 flex 子项；
+   绝对定位的图片会盖在它们上面，这里把它们提到图片之上。 */
+.card__tag,
+.card__heart {
+  position: relative;
+  z-index: 1;
+}
+
+/* 悬停时微微推近，作为"这张可以点"的反馈。
+   原版同时会提亮（brightness 0.95），这里没有压暗过，所以不需要提亮。 */
+.card:hover .card__media > img,
+.collection:hover .collection__main > img {
+  transform: scale(1.045);
+}
+
+.card__media > img,
+.collection__main > img,
+.item__art > img {
+  transition: transform 0.6s ease;
+}
+
+/* 首页系列卡片由 <article> 改成 <a> 之后要恢复块级，否则会塌成行内元素。
+   本项目的系列卡片也用 <Link> 渲染，块级 / 去下划线修正写在 app.css 的
+   a.collection 规则里。 */
+
+/* 榜单表格里的系列名做成链接后，保持原有的文字颜色 */
+.table__name a {
+  color: inherit;
+}

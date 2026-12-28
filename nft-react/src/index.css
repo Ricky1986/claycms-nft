@@ -1,0 +1,11 @@
+/* 设计体系分四层，顺序有意义：基础体系 → 子页样式 → 中文适配 → 本项目补充。
+   @import 必须排在所有普通规则之前，否则 css-loader 会直接丢掉它们。 */
+@import './styles/nebula.css';
+@import './styles/pages.css';
+@import './styles/zh-cn.css';
+@import './styles/app.css';
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+}

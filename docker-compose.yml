@@ -1,0 +1,22 @@
+# 生产环境只起一个容器：前端静态文件 + nft-go API 都在这个镜像里。
+#
+# 端口只绑回环地址，公网映射由宿主机自己完成（Nginx / 负载均衡 / 防火墙转发）。
+# 生产部署把镜像换成 TCR 版本，见 docker-compose.prod.yml。
+
+services:
+  nft:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: claycms-nft:latest
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai
+    ports:
+      # 只绑回环地址，公网访问由宿主机自己映射
+      - "127.0.0.1:8787:8787"
+    volumes:
+      # index.json 和 ipfs_data/ 都写在这里，容器重建不丢。
+      # 直接复用 nft-go/ 目录，和本地 `go run .` 共用同一份数据。
+      # 容器以 root 运行，写入的文件在宿主机上也属于 root。
+      - ./nft-go:/app/data
